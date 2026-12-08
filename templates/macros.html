@@ -1,0 +1,14 @@
+{# Gjenbrukbare biter. Brukes slik:
+     {% from "macros.html" import status %}
+     {{ status(sub.approved) }}
+#}
+
+{% macro status(approved) -%}
+  {% if approved is none %}
+    <span class="badge badge-pending">Ikke vurdert</span>
+  {% elif approved %}
+    <span class="badge badge-approved">Godkjent</span>
+  {% else %}
+    <span class="badge badge-rejected">Avvist</span>
+  {% endif %}
+{%- endmacro %}

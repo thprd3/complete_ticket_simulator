@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "macros.html" import status %}
+{% block title %}Innlevering #{{ sub.id }} – {{ school_name }}{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('admin.index') }}">← Tilbake til innleveringer</a></p>
+
+<section class="card">
+  <p class="muted">
+    {{ sub.username }} ({{ sub.class }}) · levert {{ sub.submitted_at | datetime }}
+    · {{ status(sub.approved) }}
+    {% if sub.reviewed_at %} · vurdert {{ sub.reviewed_at | datetime }}{% endif %}
+  </p>
+  <h2>Rapport</h2>
+  <div class="pre report">{{ sub.report }}</div>
+</section>
+
+<details class="card">
+  <summary>Ticket: {{ sub.title }} ({{ sub.topic_name }}, {{ sub.difficulty | difficulty }})</summary>
+  <p class="pre">{{ sub.description }}</p>
+</details>
+
+<section class="card">
+  <h3>Vurdering</h3>
+  <form method="post">
+    <label>Tilbakemelding til eleven (valgfritt)
+      <textarea name="feedback" rows="4">{{ sub.feedback or '' }}</textarea>
+    </label>
+    <button formaction="{{ url_for('admin.approve_submission', submission_id=sub.id) }}"
+            class="approve">Godkjenn</button>
+    <button formaction="{{ url_for('admin.reject_submission', submission_id=sub.id) }}"
+            class="reject">Avvis</button>
+  </form>
+</section>
+{% endblock %}

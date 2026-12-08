@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% set heading = "Ny ticket" if is_new else "Rediger ticket #" ~ ticket.id %}
+{% block title %}{{ heading }} – {{ school_name }}{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('admin.tickets') }}">← Tilbake til tickets</a></p>
+<h2>{{ heading }}</h2>
+
+{# Verdiene kan være tall (fra databasen) eller tekst (fra skjemaet), derfor |string. #}
+<form method="post" enctype="multipart/form-data" class="card">
+  <label>Tittel
+    <input name="title" value="{{ ticket.title or '' }}" required maxlength="200">
+  </label>
+
+  <label>Beskrivelse (det eleven ser)
+    <textarea name="description" rows="8" required>{{ ticket.description or '' }}</textarea>
+  </label>
+
+  <div class="inline">
+    <label>Tema
+      <select name="topic_id" required>
+        <option value="">Velg tema</option>
+        {% for topic in topics %}
+          <option value="{{ topic.id }}"
+            {% if ticket.topic_id|string == topic.id|string %}selected{% endif %}>{{ topic.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>Vanskelighetsgrad
+      <select name="difficulty" required>
+        {% for value, label in [(1, 'Lett'), (2, 'Middels'), (3, 'Vanskelig')] %}
+          <option value="{{ value }}"
+            {% if ticket.difficulty|string == value|string %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <fieldset>
+    <legend>PowerShell-script</legend>
+    <label>Velg et script som allerede ligger på serveren
+      <select name="script_name">
+        <option value="">(ingen)</option>
+        {% for name in script_files %}
+          <option {% if ticket.script_name == name %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>… eller last opp et nytt (.ps1). En fil med samme navn blir erstattet.
+      <input type="file" name="script_file" accept=".ps1">
+    </label>
+    <p class="muted">Husk VM-sjekken øverst i scriptet – se eksemplene i scripts-mappen.</p>
+  </fieldset>
+
+  <label class="checkbox">
+    <input type="checkbox" name="active" {% if ticket.active %}checked{% endif %}>
+    Aktiv (elever kan trekke denne ticketen)
+  </label>
+
+  <button>{{ "Legg til" if is_new else "Lagre" }}</button>
+</form>
+{% endblock %}

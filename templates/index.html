@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "macros.html" import status %}
+
+{% block content %}
+{% if active %}
+<section class="card highlight">
+  <h2>Din aktive ticket</h2>
+  <p><strong>{{ active.title }}</strong> <span class="muted">· trukket {{ active.drawn_at | datetime }}</span></p>
+  <p><a class="button" href="{{ url_for('student.show_ticket', ticket_id=active.ticket_id) }}">Fortsett</a></p>
+  <p class="muted">Du kan trekke en ny ticket når du har levert rapport på denne.
+    Er den for vanskelig eller feil tema? Snakk med læreren.</p>
+</section>
+{% else %}
+<section class="card">
+  <h2>Trekk en ticket</h2>
+  <form method="get" action="{{ url_for('student.random_ticket') }}" class="inline">
+    <label>Tema
+      <select name="topic">
+        <option value="">Alle temaer</option>
+        {% for topic in topics %}
+          <option value="{{ topic.id }}">{{ topic.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Vanskelighetsgrad
+      <select name="difficulty">
+        <option value="">Alle</option>
+        <option value="1">Lett</option>
+        <option value="2">Middels</option>
+        <option value="3">Vanskelig</option>
+      </select>
+    </label>
+    <button>Trekk ticket</button>
+  </form>
+</section>
+{% endif %}
+
+<section>
+  <h2>Mine innleveringer</h2>
+  {% if submissions %}
+    <table>
+      <thead>
+        <tr><th>Ticket</th><th>Levert</th><th>Status</th><th>Tilbakemelding</th></tr>
+      </thead>
+      <tbody>
+        {% for sub in submissions %}
+          <tr>
+            <td><a href="{{ url_for('student.show_ticket', ticket_id=sub.ticket_id) }}">{{ sub.title }}</a></td>
+            <td>{{ sub.submitted_at | datetime }}</td>
+            <td>{{ status(sub.approved) }}</td>
+            <td class="pre">{{ sub.feedback or '' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Du har ikke levert noe ennå.</p>
+  {% endif %}
+</section>
+{% endblock %}

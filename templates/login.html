@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Logg inn – {{ school_name }}{% endblock %}
+
+{% block content %}
+<div class="columns">
+  <section class="card">
+    <h2>Elev</h2>
+    <form method="post">
+      <input type="hidden" name="role" value="student">
+      <label>Brukernavn
+        <input name="username" required maxlength="100" autofocus>
+      </label>
+      <label>Klasse
+        <input name="class" required maxlength="50" placeholder="f.eks. 2ITA">
+      </label>
+      <button>Logg inn</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Lærer</h2>
+    <form method="post">
+      <input type="hidden" name="role" value="teacher">
+      <label>Passord
+        <input type="password" name="password" required>
+      </label>
+      <button>Logg inn</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

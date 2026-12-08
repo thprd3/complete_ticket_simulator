@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ school_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ url_for('student.index') }}">{{ school_name }}</a>
+    {% if current_user %}
+      <nav>
+        {% if current_user.role == 'teacher' %}
+          <a href="{{ url_for('admin.index') }}">Innleveringer</a>
+          <a href="{{ url_for('admin.assignments') }}">Pågående</a>
+          <a href="{{ url_for('admin.progress') }}">Progresjon</a>
+          <a href="{{ url_for('admin.tickets') }}">Tickets</a>
+        {% else %}
+          <a href="{{ url_for('student.index') }}">Forside</a>
+        {% endif %}
+        <span class="user">
+          {{ current_user.username }}{% if current_user.class %} ({{ current_user.class }}){% endif %}
+        </span>
+        <a href="{{ url_for('auth.logout') }}">Logg ut</a>
+      </nav>
+    {% endif %}
+  </header>
+
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="flash flash-{{ category }}">{{ message }}</p>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

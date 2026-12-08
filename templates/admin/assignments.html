@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Pågående – {{ school_name }}{% endblock %}
+
+{% block content %}
+<h2>Pågående tickets <span class="muted">({{ assignments | length }})</span></h2>
+<p class="muted">Elever som har trukket en ticket, men ikke levert rapport ennå.
+  «Hopp over» lar eleven trekke en ny ticket. Eleven får aldri den samme igjen.</p>
+
+<form method="get" class="inline filters">
+  <label>Klasse
+    <select name="class">
+      <option value="">Alle klasser</option>
+      {% for row in classes %}
+        <option {% if row.class == class_name %}selected{% endif %}>{{ row.class }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button>Filtrer</button>
+</form>
+
+{% if assignments %}
+<table>
+  <thead>
+    <tr><th>Elev</th><th>Klasse</th><th>Ticket</th><th>Tema</th><th>Vanskelighetsgrad</th><th>Trukket</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for a in assignments %}
+      <tr>
+        <td>{{ a.username }}</td>
+        <td>{{ a.class }}</td>
+        <td><a href="{{ url_for('student.show_ticket', ticket_id=a.ticket_id) }}">{{ a.title }}</a></td>
+        <td>{{ a.topic_name }}</td>
+        <td>{{ a.difficulty | difficulty }}</td>
+        <td>{{ a.drawn_at | datetime }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.skip_assignment', assignment_id=a.id, **{'class': class_name}) }}">
+            <button class="small">Hopp over</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="muted">Ingen elever jobber med en ticket akkurat nå.</p>
+{% endif %}
+{% endblock %}

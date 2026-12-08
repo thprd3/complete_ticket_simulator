@@ -1,0 +1,131 @@
+/* Enkel, funksjonell styling. Farger samlet øverst så de er lette å endre. */
+:root {
+  --accent: #1f5f99;
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --border: #d5d8dc;
+  --text: #1d1f21;
+  --muted: #6b7075;
+  --green: #1e7d3a;
+  --red: #b3261e;
+  --yellow: #8a6100;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--accent);
+}
+header a, header span { color: #fff; text-decoration: none; }
+header .brand { font-weight: bold; font-size: 1.15rem; }
+header nav { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; }
+header nav a:hover { text-decoration: underline; }
+header .user { opacity: 0.8; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+
+h2 { margin-top: 0; }
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+.pre { white-space: pre-wrap; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+
+/* Skjemaer */
+label { display: block; margin-bottom: 0.9rem; font-weight: 600; }
+input, select, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.45rem;
+  font: inherit;
+  font-weight: normal;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #fff;
+}
+textarea { resize: vertical; }
+label.checkbox { display: flex; gap: 0.5rem; align-items: center; }
+label.checkbox input { width: auto; margin: 0; }
+fieldset { border: 1px solid var(--border); border-radius: 4px; margin: 0 0 1rem; }
+
+form.inline, div.inline { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+form.inline label, div.inline label { margin-bottom: 0; }
+.filters { margin-bottom: 1rem; }
+
+button, .button {
+  display: inline-block;
+  padding: 0.5rem 1.1rem;
+  font: inherit;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 4px;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover, .button:hover { filter: brightness(1.1); }
+button.approve { background: var(--green); }
+button.reject { background: var(--red); }
+
+/* Tabeller */
+table { width: 100%; border-collapse: collapse; background: var(--card); margin-bottom: 1.25rem; }
+th, td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { background: #e9ebee; font-size: 0.9rem; }
+tr.inactive td { color: var(--muted); }
+
+pre { background: #1d1f21; color: #f0f0f0; padding: 0.75rem; border-radius: 4px; overflow-x: auto; }
+.report { background: #fafafa; border: 1px solid var(--border); padding: 0.75rem; border-radius: 4px; }
+
+/* Statusmerker */
+.badge { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 3px; font-size: 0.85rem; font-weight: 600; }
+.badge-pending  { background: #fff3cd; color: var(--yellow); }
+.badge-approved { background: #d8f0de; color: var(--green); }
+.badge-rejected { background: #f8d7d5; color: var(--red); }
+
+/* Meldinger */
+.flash { padding: 0.6rem 0.9rem; border-radius: 4px; border: 1px solid; }
+.flash-success { background: #d8f0de; border-color: #a9d9b5; }
+.flash-error   { background: #f8d7d5; border-color: #ecaaa5; }
+.flash-info    { background: #dde9f5; border-color: #b0cbe6; }
+
+/* Mobil: tabeller kan rulles sidelengs */
+@media (max-width: 700px) {
+  main { padding: 1rem; }
+  table { display: block; overflow-x: auto; }
+}
+
+.highlight { border-left: 5px solid var(--accent); }
+code { background: #e9ebee; padding: 0 0.25rem; border-radius: 3px; }
+button.small { padding: 0.25rem 0.7rem; font-size: 0.9rem; }
+
+/* Progresjon */
+.button.secondary { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+.badge-neutral { background: #e9ebee; }
+td.num, th.num { text-align: center; white-space: nowrap; }
+tr.available td { background: #f7f8fa; color: var(--muted); font-size: 0.85rem; }
+.zero { color: #c3c7cc; }
+.d1 { color: var(--green); font-weight: 600; }
+.d2 { color: var(--yellow); font-weight: 600; }
+.d3 { color: var(--red); font-weight: 600; }

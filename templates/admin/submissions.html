@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "macros.html" import status as status_badge %}
+{% block title %}Innleveringer – {{ school_name }}{% endblock %}
+
+{% block content %}
+<h2>Innleveringer <span class="muted">({{ pending_count }} ikke vurdert)</span></h2>
+
+<form method="get" class="inline filters">
+  <label>Status
+    <select name="status">
+      <option value="pending"  {% if status == 'pending' %}selected{% endif %}>Ikke vurdert</option>
+      <option value="approved" {% if status == 'approved' %}selected{% endif %}>Godkjent</option>
+      <option value="rejected" {% if status == 'rejected' %}selected{% endif %}>Avvist</option>
+      <option value="all"      {% if status == 'all' %}selected{% endif %}>Alle</option>
+    </select>
+  </label>
+  <label>Klasse
+    <select name="class">
+      <option value="">Alle klasser</option>
+      {% for row in classes %}
+        <option {% if row.class == class_name %}selected{% endif %}>{{ row.class }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button>Filtrer</button>
+</form>
+
+{% if submissions %}
+<table>
+  <thead>
+    <tr>
+      <th>Elev</th><th>Klasse</th><th>Ticket</th><th>Tema</th>
+      <th>Vanskelighetsgrad</th><th>Levert</th><th>Status</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for sub in submissions %}
+      <tr>
+        <td>{{ sub.username }}</td>
+        <td>{{ sub.class }}</td>
+        <td>{{ sub.title }}</td>
+        <td>{{ sub.topic_name }}</td>
+        <td>{{ sub.difficulty | difficulty }}</td>
+        <td>{{ sub.submitted_at | datetime }}</td>
+        <td>{{ status_badge(sub.approved) }}</td>
+        <td><a href="{{ url_for('admin.show_submission', submission_id=sub.id) }}">Vurder</a></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="muted">Ingen innleveringer med dette filteret.</p>
+{% endif %}
+{% endblock %}

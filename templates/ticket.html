@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "macros.html" import status %}
+{% block title %}{{ ticket.title }} – {{ school_name }}{% endblock %}
+
+{% block content %}
+{% if assignment and assignment.status == 'skipped' %}
+  <p class="flash flash-info">Læreren har hoppet over denne ticketen for deg. Du kan trekke en ny fra forsiden.</p>
+{% endif %}
+
+<article class="card">
+  <p class="muted">
+    #{{ ticket.id }} · {{ ticket.topic_name }} · {{ ticket.difficulty | difficulty }}
+    {% if not ticket.active %} · <strong>Deaktivert</strong>{% endif %}
+  </p>
+  <h2>{{ ticket.title }}</h2>
+  <p class="pre">{{ ticket.description }}</p>
+</article>
+
+{% if ticket.script_name and (can_submit or current_user.role == 'teacher') %}
+<section class="card">
+  <h3>1. Plant feilen på VM-en din</h3>
+  <p><strong>Ta et snapshot av VM-en først</strong>, så kan du gå tilbake hvis noe går galt.</p>
+  <p><a class="button" href="{{ url_for('student.download_script', ticket_id=ticket.id) }}">
+    Last ned {{ script_filename }}</a></p>
+  <p>Kjør scriptet <strong>på VM-en</strong>, i PowerShell startet som administrator:</p>
+  <pre>cd $HOME\Downloads
+powershell -ExecutionPolicy Bypass -File .\{{ script_filename }}</pre>
+  {% if current_user.role == 'teacher' %}
+    <p class="muted">Lærerinfo: filen heter <code>{{ ticket.script_name }}</code> på serveren.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if can_submit %}
+<section class="card">
+  <h3>{% if ticket.script_name %}2. {% endif %}Lever rapport</h3>
+  <p class="muted">Beskriv hva som var feil, hvordan du fant det ut, og hvordan du rettet det.</p>
+  <form method="post" action="{{ url_for('student.submit_report', ticket_id=ticket.id) }}">
+    <textarea name="report" rows="12" required></textarea>
+    <button>Lever rapport</button>
+  </form>
+</section>
+{% endif %}
+
+{% if previous %}
+<section>
+  <h3>Dine innleveringer på denne ticketen</h3>
+  <table>
+    <thead><tr><th>Levert</th><th>Status</th><th>Tilbakemelding</th></tr></thead>
+    <tbody>
+      {% for sub in previous %}
+        <tr>
+          <td>{{ sub.submitted_at | datetime }}</td>
+          <td>{{ status(sub.approved) }}</td>
+          <td class="pre">{{ sub.feedback or '' }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

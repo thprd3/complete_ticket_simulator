@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Progresjon – {{ school_name }}{% endblock %}
+
+{# Viser "lett / middels / vanskelig" for en dict {1: n, 2: n, 3: n}. #}
+{% macro triple(cell) -%}
+  {%- for d in [1, 2, 3] -%}
+    <span class="{{ 'zero' if not cell.get(d) else 'd' ~ d }}">{{ cell.get(d, 0) }}</span>
+    {%- if not loop.last %} / {% endif -%}
+  {%- endfor -%}
+{%- endmacro %}
+
+{% block content %}
+<h2>Progresjon</h2>
+
+<form method="get" class="inline filters">
+  <label>Klasse
+    <select name="class">
+      <option value="">Alle klasser</option>
+      {% for row in classes %}
+        <option {% if row.class == class_name %}selected{% endif %}>{{ row.class }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button>Vis</button>
+  <a class="button secondary" href="{{ url_for('admin.progress_csv', **{'class': class_name}) }}">Last ned som regneark</a>
+</form>
+
+<p class="muted">Antall godkjente tickets per tema, som
+  <span class="d1">lett</span> / <span class="d2">middels</span> / <span class="d3">vanskelig</span>.
+  Poeng: lett = 1, middels = 2, vanskelig = 3.</p>
+
+{% if students %}
+<table class="progress">
+  <thead>
+    <tr>
+      <th>Elev</th>
+      <th>Klasse</th>
+      {% for topic in topics %}<th class="num">{{ topic.name }}</th>{% endfor %}
+      <th class="num">Godkjent</th>
+      <th class="num">Poeng</th>
+      <th class="num">Venter</th>
+      <th class="num">Hoppet over</th>
+      <th>Jobber med</th>
+    </tr>
+    <tr class="available">
+      <td colspan="2">Aktive tickets i biblioteket</td>
+      {% for topic in topics %}<td class="num">{{ triple(available.get(topic.id, {})) }}</td>{% endfor %}
+      <td colspan="5"></td>
+    </tr>
+  </thead>
+  <tbody>
+    {% for s in students %}
+      <tr>
+        <td><a href="{{ url_for('admin.show_student', student_id=s.id) }}">{{ s.username }}</a></td>
+        <td>{{ s.class }}</td>
+        {% for topic in topics %}
+          <td class="num">{{ triple(counts.get(s.id, {}).get(topic.id, {})) }}</td>
+        {% endfor %}
+        <td class="num"><strong>{{ s.approved }}</strong></td>
+        <td class="num"><strong>{{ s.points }}</strong></td>
+        <td class="num">{{ s.pending or '' }}</td>
+        <td class="num">{{ s.skipped or '' }}</td>
+        <td>{{ s.active_title or '' }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="muted">Ingen elever ennå.</p>
+{% endif %}
+{% endblock %}

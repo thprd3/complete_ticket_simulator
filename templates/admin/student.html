@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import status %}
+{% block title %}{{ student.username }} – {{ school_name }}{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('admin.progress', **{'class': student['class']}) }}">← Tilbake til progresjon</a></p>
+<h2>{{ student.username }} <span class="muted">({{ student['class'] }})</span></h2>
+
+{% if rows %}
+<table>
+  <thead>
+    <tr><th>Ticket</th><th>Tema</th><th>Vanskelighetsgrad</th><th>Trukket</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><a href="{{ url_for('student.show_ticket', ticket_id=r.ticket_id) }}">{{ r.title }}</a></td>
+        <td>{{ r.topic_name }}</td>
+        <td>{{ r.difficulty | difficulty }}</td>
+        <td>{{ r.drawn_at | datetime }}</td>
+        <td>
+          {% if r.status == 'active' %}<span class="badge badge-neutral">Jobber med</span>
+          {% elif r.status == 'skipped' %}<span class="badge badge-neutral">Hoppet over</span>
+          {% else %}{{ status(r.approved) }}{% endif %}
+        </td>
+        <td>
+          {% if r.submission_id %}
+            <a href="{{ url_for('admin.show_submission', submission_id=r.submission_id) }}">Siste rapport</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="muted">Eleven har ikke trukket noen tickets ennå.</p>
+{% endif %}
+{% endblock %}

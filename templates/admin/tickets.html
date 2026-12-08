@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Tickets – {{ school_name }}{% endblock %}
+
+{% block content %}
+<h2>Ticket-bibliotek</h2>
+<p><a class="button" href="{{ url_for('admin.new_ticket') }}">+ Ny ticket</a></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th><th>Tittel</th><th>Tema</th><th>Vanskelighetsgrad</th>
+      <th>Script</th><th>Innleveringer</th><th>Status</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in tickets %}
+      <tr {% if not t.active %}class="inactive"{% endif %}>
+        <td>{{ t.id }}</td>
+        <td><a href="{{ url_for('student.show_ticket', ticket_id=t.id) }}">{{ t.title }}</a></td>
+        <td>{{ t.topic_name }}</td>
+        <td>{{ t.difficulty | difficulty }}</td>
+        <td>
+          {% if not t.script_name %}
+            <span class="muted">–</span>
+          {% elif t.script_name in script_files %}
+            {{ t.script_name }}
+          {% else %}
+            <span class="badge badge-rejected" title="Filen finnes ikke i scripts-mappen">
+              {{ t.script_name }} mangler</span>
+          {% endif %}
+        </td>
+        <td>{{ t.submission_count }}</td>
+        <td>{{ 'Aktiv' if t.active else 'Deaktivert' }}</td>
+        <td><a href="{{ url_for('admin.edit_ticket', ticket_id=t.id) }}">Rediger</a></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<section class="card">
+  <h3>Temaer</h3>
+  <p>{% for topic in topics %}{{ topic.name }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  <form method="post" action="{{ url_for('admin.new_topic') }}" class="inline">
+    <label>Nytt tema <input name="name" required maxlength="100"></label>
+    <button>Legg til</button>
+  </form>
+</section>
+{% endblock %}

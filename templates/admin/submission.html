@@ -20,6 +20,15 @@
   <p class="pre">{{ sub.description }}</p>
 </details>
 
+<details class="card teacher-note" open>
+  <summary>Lærerveiledning</summary>
+  {% if sub.solution %}
+    <div class="pre">{{ sub.solution }}</div>
+  {% else %}
+    <p class="muted">Ingen veiledning for denne ticketen.</p>
+  {% endif %}
+</details>
+
 <section class="card">
   <h3>Vurdering</h3>
   <form method="post">

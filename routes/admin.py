@@ -73,7 +73,7 @@ def show_submission(submission_id):
     """Vis én innlevering med hele rapporten og ticketen den gjelder."""
     submission = query_one(
         """SELECT sub.*, s.username, s.class,
-                  t.title, t.description, t.difficulty, p.name AS topic_name
+                  t.title, t.description, t.difficulty, t.solution, p.name AS topic_name
            FROM submissions sub
            JOIN students s ON s.id = sub.student_id
            JOIN tickets t  ON t.id = sub.ticket_id
@@ -273,16 +273,35 @@ def tickets():
                            script_files=_script_files())
 
 
+@bp.route("/guide")
+def guide():
+    """Lærerveiledning: alle tickets med beskrivelse, script og løsning. Laget for utskrift."""
+    show_inactive = request.args.get("inactive") == "1"
+    sql = """SELECT t.*, p.name AS topic_name
+             FROM tickets t JOIN topics p ON p.id = t.topic_id"""
+    if not show_inactive:
+        sql += " WHERE t.active = 1"
+    sql += " ORDER BY p.name, t.difficulty, t.title"
+
+    tickets = query(sql)
+    for ticket in tickets:
+        ticket["script_code"] = _read_script(ticket["script_name"])
+    return render_template("admin/guide.html", tickets=tickets,
+                           show_inactive=show_inactive)
+
+
 @bp.route("/tickets/new", methods=["GET", "POST"])
 def new_ticket():
     if request.method == "POST":
         data = _read_ticket_form()
         if data:
             execute("""INSERT INTO tickets
-                         (topic_id, title, description, difficulty, script_name, active)
-                       VALUES (?, ?, ?, ?, ?, ?)""",
+                         (topic_id, title, description, difficulty, script_name,
+                          solution, active)
+                       VALUES (?, ?, ?, ?, ?, ?, ?)""",
                     (data["topic_id"], data["title"], data["description"],
-                     data["difficulty"], data["script_name"], data["active"]))
+                     data["difficulty"], data["script_name"], data["solution"],
+                     data["active"]))
             flash("Ticketen er lagt til.", "success")
             return redirect(url_for("admin.tickets"))
         ticket = request.form  # vis skjemaet igjen med det læreren skrev
@@ -302,11 +321,11 @@ def edit_ticket(ticket_id):
         if data:
             execute("""UPDATE tickets
                        SET topic_id = ?, title = ?, description = ?,
-                           difficulty = ?, script_name = ?, active = ?
+                           difficulty = ?, script_name = ?, solution = ?, active = ?
                        WHERE id = ?""",
                     (data["topic_id"], data["title"], data["description"],
-                     data["difficulty"], data["script_name"], data["active"],
-                     ticket_id))
+                     data["difficulty"], data["script_name"], data["solution"],
+                     data["active"], ticket_id))
             flash("Ticketen er oppdatert.", "success")
             return redirect(url_for("admin.tickets"))
         ticket = dict(request.form, id=ticket_id)
@@ -332,6 +351,14 @@ def _script_files():
     """Navnene på alle .ps1-filer i scripts-mappen."""
     folder = current_app.config["SCRIPTS_FOLDER"]
     return sorted(p.name for p in folder.glob("*.ps1"))
+
+
+def _read_script(script_name):
+    """Innholdet i et script som tekst, eller None hvis filen mangler."""
+    if not script_name or script_name not in _script_files():
+        return None
+    path = current_app.config["SCRIPTS_FOLDER"] / script_name
+    return path.read_text(encoding="utf-8-sig", errors="replace")
 
 
 def _render_ticket_form(ticket, is_new):
@@ -383,4 +410,5 @@ def _read_ticket_form():
 
     return {"title": title, "description": description, "topic_id": topic_id,
             "difficulty": difficulty, "script_name": script_name,
+            "solution": form.get("solution", "").strip() or None,
             "active": "active" in form}

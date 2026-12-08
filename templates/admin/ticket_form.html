@@ -16,6 +16,11 @@
     <textarea name="description" rows="8" required>{{ ticket.description or '' }}</textarea>
   </label>
 
+  <label>Lærerveiledning (vises bare for lærere)
+    <textarea name="solution" rows="8"
+      placeholder="Feil: …&#10;&#10;Slik finner du feilen: …&#10;&#10;Løsning: …&#10;&#10;Kontroll: …">{{ ticket.solution or '' }}</textarea>
+  </label>
+
   <div class="inline">
     <label>Tema
       <select name="topic_id" required>

@@ -16,6 +16,18 @@
   <p class="pre">{{ ticket.description }}</p>
 </article>
 
+{% if current_user.role == 'teacher' %}
+<section class="card teacher-note">
+  <h3>Lærerveiledning <span class="muted">(vises bare for lærere)</span></h3>
+  {% if ticket.solution %}
+    <div class="pre">{{ ticket.solution }}</div>
+  {% else %}
+    <p class="muted">Ingen veiledning ennå.</p>
+  {% endif %}
+  <p><a href="{{ url_for('admin.edit_ticket', ticket_id=ticket.id) }}">Rediger ticket</a></p>
+</section>
+{% endif %}
+
 {% if ticket.script_name and (can_submit or current_user.role == 'teacher') %}
 <section class="card">
   <h3>1. Plant feilen på VM-en din</h3>

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Lærerveiledning – {{ school_name }}{% endblock %}
+
+{% block content %}
+<h2>Lærerveiledning</h2>
+
+<div class="no-print">
+  <p class="muted">Alle tickets med det eleven ser, hva scriptet gjør og løsningen.
+    Bruk nettleserens utskrift (Ctrl+P) for å lagre som PDF eller skrive ut.</p>
+  <form method="get" class="inline filters">
+    <label class="checkbox">
+      <input type="checkbox" name="inactive" value="1" {% if show_inactive %}checked{% endif %}
+             onchange="this.form.submit()">
+      Ta med deaktiverte tickets
+    </label>
+  </form>
+
+  {# Innholdsfortegnelse gruppert på tema #}
+  <nav class="toc card">
+    {% for topic_name, group in tickets | groupby('topic_name') %}
+      <div>
+        <strong>{{ topic_name }}</strong>
+        <ul>
+          {% for t in group %}
+            <li><a href="#ticket-{{ t.id }}">{{ t.title }}</a>
+              <span class="muted">· {{ t.difficulty | difficulty }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </nav>
+</div>
+
+{% for topic_name, group in tickets | groupby('topic_name') %}
+  <h2 class="topic-heading">{{ topic_name }}</h2>
+  {% for t in group %}
+    <article class="card guide-ticket" id="ticket-{{ t.id }}">
+      <p class="muted">
+        #{{ t.id }} · {{ t.difficulty | difficulty }}
+        {% if not t.active %} · <strong>Deaktivert</strong>{% endif %}
+        · <a class="no-print" href="{{ url_for('admin.edit_ticket', ticket_id=t.id) }}">Rediger</a>
+      </p>
+      <h3>{{ t.title }}</h3>
+
+      <h4>Det eleven ser</h4>
+      <p class="pre">{{ t.description }}</p>
+
+      <h4>Lærerveiledning</h4>
+      {% if t.solution %}
+        <div class="pre">{{ t.solution }}</div>
+      {% else %}
+        <p class="muted">Ingen veiledning ennå.</p>
+      {% endif %}
+
+      <h4>Script</h4>
+      {% if not t.script_name %}
+        <p class="muted">Ingen script.</p>
+      {% elif t.script_code is none %}
+        <p><span class="badge badge-rejected">{{ t.script_name }} mangler i scripts-mappen</span></p>
+      {% else %}
+        <details>
+          <summary><code>{{ t.script_name }}</code> – vis koden</summary>
+          <pre>{{ t.script_code }}</pre>
+        </details>
+      {% endif %}
+    </article>
+  {% endfor %}
+{% else %}
+  <p class="muted">Ingen tickets.</p>
+{% endfor %}
+{% endblock %}

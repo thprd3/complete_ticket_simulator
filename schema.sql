@@ -9,6 +9,7 @@
 --   * utf8mb4 slik at æ, ø, å og alt annet lagres riktig.
 --   * students: UNIQUE(username, class) – samme elev får samme rad hver gang.
 --   * tickets.active: skjul en ticket uten å slette gamle innleveringer.
+--   * tickets.solution: lærerveiledning med feil og løsning.
 --   * submissions.feedback og reviewed_at: læreren kan begrunne en avvisning.
 --   * assignments: hvilke tickets hver elev har trukket (fast tildeling).
 
@@ -32,6 +33,7 @@ CREATE TABLE tickets (
     description TEXT NOT NULL,
     difficulty  TINYINT NOT NULL,          -- 1=lett, 2=middels, 3=vanskelig
     script_name VARCHAR(100),              -- filnavn i scripts-mappen
+    solution    TEXT,                      -- lærerveiledning: feil og løsning (vises bare for lærere)
     active      BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT chk_difficulty CHECK (difficulty BETWEEN 1 AND 3),
     CONSTRAINT fk_ticket_topic FOREIGN KEY (topic_id) REFERENCES topics(id)

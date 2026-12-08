@@ -48,6 +48,7 @@ scripts/        PowerShell-scripts som planter feil
 | `/admin/progress` | routes/admin.py | Elev mot tema, godkjente per vanskelighetsgrad, poeng |
 | `/admin/progress.csv` | routes/admin.py | Samme tall som regneark (Excel) |
 | `/admin/students/<id>` | routes/admin.py | Alt én elev har trukket, med status |
+| `/admin/guide` | routes/admin.py | Lærerveiledning: alle tickets, scripts og løsninger (kan skrives ut) |
 | `/admin/tickets` | routes/admin.py | Ticket-bibliotek og temaer |
 | `/admin/tickets/new`, `/admin/tickets/<id>/edit` | routes/admin.py | Ny / rediger ticket |
 
@@ -59,12 +60,26 @@ Gå til **Tickets → Ny ticket** og last opp `.ps1`-filen der, eller legg filen
 i `scripts/` og velg den i nedtrekksmenyen. Start hvert script med VM-sjekken
 fra eksempelscriptene, så det ikke kan kjøres på en vanlig PC.
 
+Fyll inn **Lærerveiledning** (feil, hvordan den finnes, løsning) når du lager
+en ticket. Den vises bare for lærere: på ticket-siden, ved vurdering av
+innleveringer og under **Veiledning**.
+
 Filnavnet på serveren kan gjerne beskrive feilen – eleven får alltid filen
 som `ticket-<id>.ps1`. Ikke skriv løsningen i kommentarer i scriptet, siden
 eleven kan åpne filen.
 
 Eleven har én aktiv ticket om gangen og får aldri samme ticket to ganger.
 Læreren kan hoppe over en ticket for en elev under **Pågående**.
+
+### Viktig om elevenes VM-er
+
+- Eleven bør være logget inn på VM-en med en konto som er administrator,
+  og starte PowerShell «som administrator» derfra. Flere scripts endrer
+  innstillinger for den innloggede brukeren (HKCU) – kjøres de med en annen
+  admin-konto, havner feilen hos feil bruker.
+- Noen scripts kutter nettverket (f.eks. «Ingen nettilgang», «Ikke nett etter
+  at noen fikset PC-en»). Elevene må da bruke VM-konsollen, ikke Remote Desktop.
+- Be elevene ta snapshot før de kjører et script.
 
 Tickets kan ikke slettes, bare deaktiveres – da blir gamle innleveringer
 liggende urørt.
